@@ -1,0 +1,39 @@
+<grupos>
+  <grupo nombre="Registro">
+  
+    <variable nombre="identificacion" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/string()</variable>
+    <variable nombre="digito_verificacion" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeID/string()</variable>
+    <variable nombre="codigo_sucursal" formula="true">''</variable>
+    <variable nombre="tipo_identificacion" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeName/string()</variable>
+	
+    <variable nombre="tipo_persona" formula="true">if( /*/cac:AccountingCustomerParty/cbc:AdditionalAccountID ) then "Empresa" else "Persona"</variable>
+	
+    <variable nombre="razon_social" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName/string()</variable>
+    <variable nombre="nombre" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Name/string()</variable>
+    <variable nombre="apellido" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:LastName/string()</variable>
+    <variable nombre="nombre_comercial" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName/string()</variable>
+	
+    <variable nombre="direccion" formula="true">normalize-space(/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cac:AddressLine)</variable>
+    <variable nombre="pais" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cac:Country/cbc:IdentificationCode</variable>
+    <variable nombre="depto" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:CountrySubentityCode</variable>
+    <variable nombre="ciudad" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:ID</variable>
+
+    <variable nombre="indicativo" formula="true">''</variable>
+    <variable nombre="telefono" formula="true">''</variable>
+    <variable nombre="extension" formula="true">''</variable>
+
+	<variable nombre="regimen_iva" formula="true">if( /*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID = "ZZ") then "0" else "2"</variable>
+	<variable nombre="codigo_responsabilidad_fiscal" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode/string()</variable>
+	
+    <variable nombre="codigo_postal" formula="true">''</variable>
+    <variable nombre="nombres_contacto" formula="true">''</variable>
+    <variable nombre="apellidos_contacto" formula="true">''</variable>
+    <variable nombre="indicativo_contacto" formula="true">''</variable>
+    <variable nombre="telefono_contacto" formula="true">''</variable>
+    <variable nombre="extension_contacto" formula="true">''</variable>
+
+    <variable nombre="correo_electronico" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:ElectronicMail/string()</variable>
+
+  </grupo>
+  
+</grupos>

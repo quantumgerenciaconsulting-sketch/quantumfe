@@ -1,0 +1,177 @@
+<grupos>
+  <grupo nombre="Documento">
+    <variable nombre="cufe" formula="true">/*/cbc:UUID</variable>
+    <variable nombre="prefijo" formula="true">/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/*:DianExtensions/*:InvoiceControl/*:AuthorizedInvoices/*:Prefix</variable>
+    <variable nombre="numero" formula="true">/*/cbc:ID</variable>
+    <variable nombre="fecha" formula="true">/*/cbc:IssueDate</variable>
+    <variable nombre="año" formula="true">substring( /*/cbc:IssueDate, 1, 4)</variable>
+    <variable nombre="mes" formula="true">substring( /*/cbc:IssueDate, 6, 2)</variable>
+    <variable nombre="fecha_vencimiento" formula="true">/*/*:PaymentMeans/*:PaymentDueDate/string()</variable>
+    <variable nombre="moneda" formula="true">crd:gc-lookup( 'TipoMoneda', /*/cbc:DocumentCurrencyCode)</variable>
+    <variable nombre="notas" formula="true">string-join(/*/cbc:Note) </variable>
+    <variable nombre="resolucion" formula="true">/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/*:DianExtensions/*:InvoiceControl/*:InvoiceAuthorization</variable>
+    <variable nombre="resolucion_fecha_inicial" formula="true">/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/*:DianExtensions/*:InvoiceControl/*:AuthorizationPeriod/*:StartDate</variable>
+    <variable nombre="resolucion_fecha_final" formula="true">/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/*:DianExtensions/*:InvoiceControl/*:AuthorizationPeriod/*:EndDate</variable>
+    <variable nombre="resolucion_numero_inicial" formula="true">/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/*:DianExtensions/*:InvoiceControl/*:AuthorizedInvoices/*:From</variable>
+    <variable nombre="resolucion_numero_final" formula="true">/*/ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/*:DianExtensions/*:InvoiceControl/*:AuthorizedInvoices/*:To</variable>
+    <variable nombre="medio_pago" formula="true">crd:gc-lookup( 'MediosPago', /*/*:PaymentMeans/*:PaymentMeansCode)</variable>
+    <variable nombre="forma_pago" formula="true">crd:gc-lookup( 'FormasPago', /*/*:PaymentMeans/*:ID)</variable>
+    <variable nombre="nombre_ubl" formula="true">/*/local-name()</variable>
+    <variable nombre="nombre_documento" formula="true">
+	switch (/*/local-name())
+		case "Invoice" return "Factura"
+		case "DebitNote" return "Nota Débito"
+		case "CreditNote" return "Nota Crédito"
+		default return "Desconocido"
+	</variable>
+    <variable nombre="tipo_documento" formula="true">crd:gc-lookup( 'TipoDocumento', /*/cbc:InvoiceTypeCode)</variable>
+    <variable nombre="version" formula="true">/*/cbc:ProfileID</variable>
+  </grupo>
+  <grupo nombre="Facturador">
+    <variable nombre="tipo_documento_facturador" formula="true">crd:gc-lookup( 'TipoIdFiscal',/*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID/@schemeName/string())</variable>
+    <variable nombre="documento_facturador" formula="true">/*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID</variable>
+		
+    <variable nombre="nombre_facturador" formula="true">/*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:RegistrationName</variable>
+    <variable nombre="ciudad_facturador" formula="true">crd:gc-lookup( 'Municipio',/*/cac:AccountingSupplierParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:ID)</variable>
+    <variable nombre="depto_facturador" formula="true">crd:gc-lookup( 'Departamentos',/*/cac:AccountingSupplierParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:CountrySubentityCode)</variable>
+    <variable nombre="direccion_facturador" formula="true">normalize-space( string-join( /*/cac:AccountingSupplierParty/cac:Party/cac:PhysicalLocation/cac:Address/cac:AddressLine) )</variable>
+    <variable nombre="email_facturador" formula="true">/*/cac:AccountingSupplierParty/cac:Party/cac:Contact/cbc:ElectronicMail</variable>
+    <variable nombre="tipo_persona_facturador" formula="true">crd:gc-lookup( 'TipoOrganizacion',/*/cac:AccountingSupplierParty/cbc:AdditionalAccountID)</variable>
+    
+	<variable nombre="es_gran_contribuyente_facturador" formula="true">contains( /*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-13")</variable>
+	<variable nombre="es_autorretenedor_facturador" formula="true">contains( /*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-15")</variable>
+	<variable nombre="es_retenedor_iva_facturador" formula="true">contains( /*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-23")</variable>
+	<variable nombre="es_regimen_simple_facturador" formula="true">contains( /*/cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-47")</variable>
+  </grupo>
+  <grupo nombre="Adquiriente">
+    <variable nombre="tipo_documento_adquiriente" formula="true">crd:gc-lookup( 'TipoIdFiscal',/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeName/string())</variable>
+    <variable nombre="documento_adquiriente" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID</variable>
+    <variable nombre="nombre_adquiriente" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName</variable>
+    <variable nombre="ciudad_adquiriente" formula="true">crd:gc-lookup( 'Municipio',/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:ID)</variable>
+    <variable nombre="depto_adquiriente" formula="true">crd:gc-lookup( 'Departamentos',/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:CountrySubentityCode)</variable>
+    <variable nombre="direccion_adquiriente" formula="true">normalize-space( string-join( /*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cac:AddressLine) )</variable>
+    <variable nombre="email_adquiriente" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:ElectronicMail</variable>
+    <variable nombre="tipo_persona_adquiriente" formula="true">crd:gc-lookup( 'TipoOrganizacion',/*/cac:AccountingCustomerParty/cbc:AdditionalAccountID)</variable>
+	
+	<variable nombre="es_gran_contribuyente_adquiriente" formula="true">contains( /*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-13")</variable>
+	<variable nombre="es_autorretenedor_adquiriente" formula="true">contains( /*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-15")</variable>
+	<variable nombre="es_retenedor_iva_adquiriente" formula="true">contains( /*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-23")</variable>
+	<variable nombre="es_regimen_simple_adquiriente" formula="true">contains( /*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode, "O-47")</variable>
+  </grupo>
+  <grupo nombre="sucursal">
+    <variable nombre="codigo" formula="true">/*/cac:CreditNote/cac:Delivery/cac:DeliveryAddress/cbc:ID</variable>
+    <variable nombre="nombre" formula="true">/*/cac:CreditNote/cac:Delivery/cac:DeliveryAddress/cbc:CityName</variable>
+  </grupo>
+
+  <grupo nombre="Referencias">
+    <variable nombre="orden_compra" formula="true">/*/cac:OrderReference/cbc:ID</variable>
+    <variable nombre="numero_factura" formula="true">/*/cbc:BillingReference/cbc:InvoiceDocumentReference/cbc:ID</variable>
+    <variable nombre="fecha_factura" formula="true">/*/cbc:BillingReference/cbc:InvoiceDocumentReference/cbc:IssueDate</variable>
+    <variable nombre="cufe_factura" formula="true">/*/cbc:BillingReference/cbc:InvoiceDocumentReference/cbc:UUID</variable>
+  </grupo>
+  
+  <grupo nombre="Impuestos">
+    <variable nombre="total_impuestos" formula="true">sum(/*/cac:TaxTotal/cbc:TaxAmount)</variable>
+    
+    <variable nombre="total_iva" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01']/cbc:TaxAmount)</variable>
+    <variable nombre="base_iva" formula="true">format-number(sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01']/cbc:TaxableAmount),'#.#####')</variable>
+	
+    <variable nombre="base_iva_19" formula="true">format-number(sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01'  and *:TaxCategory/*:Percent = 19 ]/cbc:TaxableAmount),'#.#####')</variable>
+    <variable nombre="total_iva_19" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01' and *:TaxCategory/*:Percent = 19]/cbc:TaxAmount)</variable>
+    
+    <variable nombre="base_iva_5" formula="true">format-number(sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01'  and *:TaxCategory/*:Percent = 5 ]/cbc:TaxableAmount),'#.#####')</variable>
+    <variable nombre="total_iva_5" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01' and *:TaxCategory/*:Percent = 5]/cbc:TaxAmount)</variable>
+    
+    <variable nombre="base_iva_0" formula="true">format-number(sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01'  and *:TaxCategory/*:Percent = 0 ]/cbc:TaxableAmount),'#.#####')</variable>
+    <variable nombre="total_iva_0" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='01' and *:TaxCategory/*:Percent = 0]/cbc:TaxAmount)</variable>
+    
+    <variable nombre="base_ic" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='02']/cbc:TaxableAmount)</variable>
+    <variable nombre="total_ic" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='02']/cbc:TaxAmount)</variable>
+    
+    <variable nombre="base_ica" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='03']/cbc:TaxableAmount)</variable>
+    <variable nombre="total_ica" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='03']/cbc:TaxAmount)</variable>
+
+    <variable nombre="base_inc" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='04']/cbc:TaxableAmount)</variable>
+    <variable nombre="total_inc" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID='04']/cbc:TaxAmount)</variable>
+
+    <variable nombre="total_excluido" formula="true">sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID=('ZZ','ZY')]/cbc:TaxAmount)</variable>
+    <variable nombre="base_excluido" formula="true">format-number(sum(/*/cac:TaxTotal/cac:TaxSubtotal[*:TaxCategory/*:TaxScheme/*:ID=('ZZ','ZY')]/cbc:TaxableAmount),'#.#####')</variable>
+	
+  </grupo>
+  
+  <grupo nombre="Cargos">
+    <variable nombre="base_descuento" formula="true">sum(/*/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:BaseAmount)</variable>
+    <variable nombre="razon_descuento" formula="true">/*/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:AllowanceChargeReason/text()</variable>
+    <variable nombre="porcentaje_descuento" formula="true">/*/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:MultiplierFactorNumeric/text()</variable>
+    <variable nombre="total_descuento" formula="true">sum(/*/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:Amount)</variable>
+    
+	<variable nombre="base_cargo" formula="true">sum( /*/cac:AllowanceCharge[ cbc:ChargeIndicator = true() ]/cbc:BaseAmount )</variable>
+    <variable nombre="razon_cargo" formula="true">/*/cac:AllowanceCharge[ cbc:ChargeIndicator = true() ]/cbc:AllowanceChargeReason/text()</variable>
+    <variable nombre="porcentaje_cargo" formula="true">/*/cac:AllowanceCharge[ cbc:ChargeIndicator = true() ]/cbc:MultiplierFactorNumeric/text()</variable>
+    <variable nombre="total_cargo" formula="true">sum( /*/cac:AllowanceCharge[ cbc:ChargeIndicator = true() ]/cbc:Amount )</variable>
+  </grupo>
+  
+  <grupo nombre="Totales">
+    <variable nombre="subtotal" formula="true">/*/cac:LegalMonetaryTotal/cbc:LineExtensionAmount</variable>
+    <variable nombre="total_sin_impuestos" formula="true">/*/cac:LegalMonetaryTotal/cbc:TaxExclusiveAmount</variable>
+
+    <variable nombre="impuestos" formula="true">sum(/*/cac:TaxTotal/cbc:TaxAmount)</variable>
+    <variable nombre="cargos_y_descuentos" formula="true">/*/cac:LegalMonetaryTotal/cbc:AllowanceTotalAmount</variable>
+    <variable nombre="gran_total" formula="true">/*/cac:LegalMonetaryTotal/cbc:PayableAmount</variable>
+  </grupo>
+
+  <grupo nombre="Verificacion">
+    <variable nombre="suma_subtotal" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cbc:LineExtensionAmount  )</variable>
+    <variable nombre="suma_impuestos" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_descuentos" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:Amount  )</variable>
+    <variable nombre="suma_cargos" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:AllowanceCharge[ cbc:ChargeIndicator = true() ]/cbc:Amount  )</variable>
+
+    <variable nombre="suma_total_iva" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01']/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_iva" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01']/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+	
+    <variable nombre="suma_total_iva_19" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01'   and *:TaxSubtotal/*:TaxCategory/*:Percent = 19  ]/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_iva_19" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01'   and *:TaxSubtotal/*:TaxCategory/*:Percent = 19  ]/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+	
+    <variable nombre="suma_total_iva_5" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01'   and *:TaxSubtotal/*:TaxCategory/*:Percent = 5  ]/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_iva_5" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01'   and *:TaxSubtotal/*:TaxCategory/*:Percent = 5  ]/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+	
+    <variable nombre="suma_total_iva_0" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01'   and *:TaxSubtotal/*:TaxCategory/*:Percent = 0  ]/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_iva_0" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='01'   and *:TaxSubtotal/*:TaxCategory/*:Percent = 0  ]/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+
+    <variable nombre="suma_total_ic" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='02']/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_ic" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='02']/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+	
+    <variable nombre="suma_total_ica" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='03']/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_ica" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='03']/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+	
+    <variable nombre="suma_total_inc" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='04']/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_inc" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID='04']/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+	
+    <variable nombre="suma_total_excluido" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID=('ZZ','ZY')]/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+    <variable nombre="suma_base_excluido" formula="true">sum( (/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)/cac:TaxTotal[ *:TaxSubtotal/*:TaxCategory/*:TaxScheme/*:ID=('ZZ','ZY')]/cac:TaxSubtotal/cbc:TaxableAmount)</variable>
+		
+       
+  </grupo>
+  
+  <grupo nombre="Detalles" origen="(/*/cac:InvoiceLine,/*/cac:CreditNoteLine,/*/cac:DebitNoteLine)" indice="$d">
+	
+	<variable nombre="codigo" formula="true">$d/cac:Item/cac:StandardItemIdentification/cbc:ID</variable>
+	<variable nombre="descripcion" formula="true">$d/cac:Item/cbc:Description</variable>
+	<variable nombre="cantidad" formula="true">$d/cbc:InvoicedQuantity</variable>
+	<variable nombre="precio_unitario" formula="true">$d/cac:Price/cbc:PriceAmount</variable>
+
+    <variable nombre="base_descuento" formula="true">sum($d/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:BaseAmount)</variable>
+    <variable nombre="porcentaje_descuento" formula="true">$d/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:MultiplierFactorNumeric/text()</variable>
+    <variable nombre="total_descuento" formula="true">sum($d/cac:AllowanceCharge[ cbc:ChargeIndicator = false() ]/cbc:Amount)</variable>
+
+	<variable nombre="porcentaje_impuesto" formula="true">$d/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cbc:Percent</variable>
+	<variable nombre="tipo_impuesto" formula="true">$d/cac:TaxTotal/cac:TaxSubtotal/cac:TaxCategory/cac:TaxScheme/cbc:Name</variable>
+	<variable nombre="base_impuesto" formula="true">$d/cac:TaxTotal/cac:TaxSubtotal/cbc:TaxableAmount</variable>
+	<variable nombre="valor_impuesto" formula="true">$d/cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount</variable>
+	<variable nombre="valor" formula="true">$d/cbc:LineExtensionAmount</variable>
+	<variable nombre="valor_con_impuestos" formula="true">$d/cbc:LineExtensionAmount + sum($d/cac:TaxTotal/cac:TaxSubtotal/cbc:TaxAmount)</variable>
+
+
+  </grupo>
+  
+</grupos>

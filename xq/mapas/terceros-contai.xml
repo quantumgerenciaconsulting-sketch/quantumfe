@@ -1,0 +1,50 @@
+<grupos>
+  <grupo nombre="Registro">
+  
+    <variable nombre="Nit" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/string()</variable>
+    <variable nombre="Tipo" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeName/string()</variable>
+    <!-- <variable nombre="digito_verificacion" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:CompanyID/@schemeID/string()</variable> -->
+    <!-- <variable nombre="codigo_sucursal" formula="true">''</variable> -->
+	
+    <!-- <variable nombre="tipo_persona" formula="true">if( /*/cac:AccountingCustomerParty/cbc:AdditionalAccountID ) then "Empresa" else "Persona"</variable> -->
+	
+    <variable nombre="Nombre" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName/string()</variable>
+    <!-- <variable nombre="nombre_comercial" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName/string()</variable> -->
+	
+    <variable nombre="Direccion" formula="true">normalize-space(/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cac:AddressLine)</variable>
+    <variable nombre="Ciudad" formula="true">translate( /*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:CityName/string(), "ÁÉÍÓÚÑáéíóúñ", "AEIOUNaeioun" )</variable>
+    <variable nombre="Telefono" formula="true">''</variable>
+    <variable nombre="Municipio" formula="true"> /*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:ID/string()</variable>
+    <variable nombre="Activo" formula="true">'S'</variable>
+    <variable nombre="Tiene RUT" formula="true">'S'</variable>
+    <variable nombre="pais" formula="true">169</variable>
+    <!-- variable nombre="depto" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PhysicalLocation/cac:Address/cbc:CountrySubentityCode/string() </variable -->
+
+    <variable nombre="Primer Nombre" formula="true">crd:primer-nombre( /*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Name/string() )</variable>
+    <variable nombre="Segundo Nombre" formula="true">crd:segundo-nombre(/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Name/string() )</variable>
+    <variable nombre="Primer Apellido" formula="true">crd:primer-apellido(/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Name/string() )</variable>
+    <variable nombre="Segundo Apellido" formula="true">crd:segundo-apellido( /*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Name/string() )</variable>
+	
+    <variable nombre="email" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:ElectronicMail/string()</variable>
+    <variable nombre="Celular" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:Contact/cbc:Telephone/string()</variable>
+    <variable nombre="Plazo" formula="true">0</variable>
+	
+    <variable nombre="Actividad Económica" formula="true">''</variable>
+    <variable nombre="Indicativo" formula="true">''</variable>
+    <variable nombre="Naturaleza" formula="true">if ( /*/cac:AccountingCustomerParty/cac:AdditionalAccountID) then 'J' else 'N'</variable>
+    <!-- variable nombre="extension" formula="true">''</variable>
+
+	<variable nombre="regimen_iva" formula="true">if( /*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cac:TaxScheme/cbc:ID = "ZZ") then "0" else "2"</variable>
+	<variable nombre="codigo_responsabilidad_fiscal" formula="true">/*/cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:TaxLevelCode/string()</variable>
+	
+    <variable nombre="codigo_postal" formula="true">''</variable>
+    <variable nombre="nombres_contacto" formula="true">''</variable>
+    <variable nombre="apellidos_contacto" formula="true">''</variable>
+    <variable nombre="indicativo_contacto" formula="true">''</variable>
+    <variable nombre="telefono_contacto" formula="true">''</variable>
+    <variable nombre="extension_contacto" formula="true">''</variable -->
+
+
+  </grupo>
+  
+</grupos>
